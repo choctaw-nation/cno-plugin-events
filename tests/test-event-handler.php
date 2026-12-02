@@ -31,11 +31,28 @@ class Test_Event_Handler extends WP_UnitTestCase {
 	private Event_Handler $handler;
 
 	/**
+	 * Captured wp_mail arguments from pre_wp_mail filter.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $captured_emails = array();
+
+	/**
 	 * Set up the test environment
 	 */
 	public function set_up() {
 		parent::set_up();
-		$this->handler = new Event_Handler( $this->cpt );
+		$this->handler         = new Event_Handler( $this->cpt );
+		$this->captured_emails = array();
+		add_filter( 'pre_wp_mail', array( $this, 'capture_wp_mail' ), 10, 2 );
+	}
+
+	/**
+	 * Tear down the test environment.
+	 */
+	public function tear_down() {
+		remove_filter( 'pre_wp_mail', array( $this, 'capture_wp_mail' ), 10 );
+		parent::tear_down();
 	}
 
 	/**
@@ -51,6 +68,18 @@ class Test_Event_Handler extends WP_UnitTestCase {
 		} else {
 			update_post_meta( $post_id, $key, $value );
 		}
+	}
+
+	/**
+	 * Capture wp_mail calls in tests and short-circuit sending.
+	 *
+	 * @param null|bool $pre short-circuit return value
+	 * @param array     $atts wp_mail arguments
+	 * @return bool
+	 */
+	public function capture_wp_mail( $pre, array $atts ): bool {
+		$this->captured_emails[] = $atts;
+		return true;
 	}
 
 	/**
@@ -99,6 +128,35 @@ class Test_Event_Handler extends WP_UnitTestCase {
 		$this->handler->expire_choctaw_events();
 
 		$this->assertSame( 'draft', get_post( $post_id )->post_status );
+		$this->assertCount( 0, $this->captured_emails );
+	}
+
+	/**
+	 * Ensures malformed or empty datetime fields do not throw and still draft the event.
+	 */
+	public function test_empty_datetime_fields_draft_and_send_email() {
+		$post_id = self::factory()->post->create(
+			array(
+				'post_type'   => $this->cpt,
+				'post_status' => 'publish',
+				'post_title'  => 'Malformed Event',
+			)
+		);
+
+		$this->set_field( $post_id, 'event_details_time_and_date_is_all_day', false );
+		$this->set_field( $post_id, 'event_details_time_and_date_start_date', '' );
+		$this->set_field( $post_id, 'event_details_time_and_date_start_time', '' );
+		$this->set_field( $post_id, 'event_details_time_and_date_end_date', '' );
+		$this->set_field( $post_id, 'event_details_time_and_date_end_time', '' );
+
+		$this->handler->expire_choctaw_events();
+
+		$this->assertSame( 'draft', get_post( $post_id )->post_status );
+		$this->assertCount( 1, $this->captured_emails );
+		$this->assertSame( 'digital@choctawnation.com', $this->captured_emails[0]['to'] );
+		$this->assertSame( 'Choctaw Landing event drafted', $this->captured_emails[0]['subject'] );
+		$this->assertStringContainsString( 'Event Malformed Event was drafted on choctaw landing.', $this->captured_emails[0]['message'] );
+		$this->assertStringContainsString( admin_url( sprintf( 'post.php?post=%d&action=edit', $post_id ) ), $this->captured_emails[0]['message'] );
 	}
 
 	/**

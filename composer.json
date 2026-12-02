@@ -2,7 +2,7 @@
 	"name": "choctaw-nation/choctaw-events-plugin",
 	"description": "a custom events plugin for the Choctaw Country site",
 	"type": "project",
-	"version": "5.0.0",
+	"version": "5.0.1",
 	"license": "GPL-3.0-or-later",
 	"autoload": {
 		"classmap": [
