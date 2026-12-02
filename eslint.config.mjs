@@ -1,6 +1,5 @@
 import wordpress from '@wordpress/eslint-plugin';
-import { includeIgnoreFile } from '@eslint/compat';
-import { globalIgnores, defineConfig } from 'eslint/config';
+import { globalIgnores, defineConfig, includeIgnoreFile } from 'eslint/config';
 import { fileURLToPath, URL } from 'url';
 
 const gitignorePath = fileURLToPath( new URL( '.gitignore', import.meta.url ) );

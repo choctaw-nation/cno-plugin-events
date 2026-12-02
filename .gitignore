@@ -1,7 +1,9 @@
-*.*
 /.vscode/launch.json
 /.wp-tests/
 /build
 /node_modules
 /vendor
 phpcs-report.xml
+.envrc
+.phpunit.result.cache
+*.zip

@@ -3,16 +3,16 @@
  * Plugin Name: [Choctaw Landing] Choctaw Events Plugin
  * Plugin URI: https://github.com/choctaw-nation/cno-plugin-events
  * Description: Choctaw Events Plugin creates the Events and displays them in a nice way.
- * Version: 5.0.0
+ * Version: 5.0.1
  * Author: Choctaw Nation of Oklahoma
  * Author URI: https://www.choctawnation.com
  * Text Domain: cno
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
- * Requires PHP: 8.2
- * Requires at least: 6.7.0
+ * Requires PHP: 8.4
+ * Requires at least: 7.1.0
  * Requires Plugins: advanced-custom-fields-pro
- * Tested up to: 7.0.1
+ * Tested up to: 7.1.5
  *
  * @package ChoctawNation
  * @subpackage Events
